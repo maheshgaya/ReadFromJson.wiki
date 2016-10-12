@@ -42,7 +42,7 @@ If you use fragments and activities, you will save you a lot of coding time as y
   ```
   
   
-2. (Optional) Create a 'Constant.java' file for storing the JSON tags that you want to retrieve
+2. Create a 'Constant.java' file for storing the JSON tags that you want to retrieve
 
   [Constant.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/Constant.java)
 
