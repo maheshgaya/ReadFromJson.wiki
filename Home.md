@@ -10,14 +10,18 @@ The idea behind using activities and fragments is so that you can make responsiv
 
 If you use fragments and activities, you will save you a lot of coding time as you don't have to rewrite the same code over and over again. Basically, you put your content into the fragments and your menus and navigations into the activities. Then, when you are design other interfaces, you just need to create new layout files and adjust your code a little bit.
 
+***
 ## Contents of this tutorial
 1. Create a .json file in the assets folder
 2. Define a constant class
 3. Define a model class
 4. Create a custom adapter
-5. Add the xml files
-6. Create the activity class
-7. Create the fragment class
+5. Create the JSON Reader class
+6. Add the xml files
+7. Create the activity class
+8. Create the fragment class
+
+***
 
 ### Let's get Started
 1. Add the `.json` file into your `Assets Folder`
@@ -38,9 +42,9 @@ If you use fragments and activities, you will save you a lot of coding time as y
   ```
   
   
-2. (Optional) Create a 'Constant.java' file for storing the JSON tags that you want to retrieve.
+2. (Optional) Create a 'Constant.java' file for storing the JSON tags that you want to retrieve
 
-  Constant.java
+  [Constant.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/Constant.java)
 
   ```
   public class Constant {
@@ -55,7 +59,7 @@ If you use fragments and activities, you will save you a lot of coding time as y
   
 3. Create a model for the data you want to retrieve from the JSON
 
-  City.java
+  [City.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/City.java)
   
   ```
   public class City {
@@ -107,7 +111,7 @@ If you use fragments and activities, you will save you a lot of coding time as y
 
 4. Create a custom adapter for your model
 
-  CityAdapter.java
+  [CityAdapter.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/CityAdapter.java)
   
   ```
   public class CityAdapter extends BaseAdapter {
@@ -182,10 +186,71 @@ If you use fragments and activities, you will save you a lot of coding time as y
     }
   }
   ```
+5. Create the JSON Reader class
 
-5. Create your layout files with a listview to display all the data from the JSON file
+  [CityJsonReader.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/CityJsonReader.java)
 
-  activity_main.xml
+  ```
+  public class CityJsonReader {
+    private ArrayList<City> mCityList; //list of cities
+    private Context mContext; //context
+    private static final String TAG = CityJsonReader.class.getSimpleName(); //for logging
+
+    public CityJsonReader(Activity context){
+        this.mContext = context;
+    }
+
+    public ArrayList<City> getCityList(){
+        mCityList = new ArrayList<>(); //initializing
+        String cityJson; //store the full json in memory
+
+        //read from file and add to buffer
+        try {
+            //Get the asset file from assets folder
+            InputStream inputStream = mContext.getAssets().open("county_ia.json");
+            int size = inputStream.available();
+            byte[] buffer = new byte[size];
+
+            inputStream.read(buffer);
+            inputStream.close();
+            cityJson = new String(buffer, "UTF-8");
+
+        }catch (IOException e){
+            e.printStackTrace();
+            return null;
+        }
+
+        //read from the buffer to get the items
+        //We are only querying for name, full_county_name, primary_longitude, primary_latitude
+        try{
+            JSONObject cityJsonObject = new JSONObject(cityJson); //gets the full json
+            JSONArray iowaJsonArray = cityJsonObject.getJSONArray(Constant.JSON_IOWA); //gets the "iowa" array
+
+            //loop through the iowaJsonArray and get each city
+            for (int i = 0; i < iowaJsonArray.length(); i++){
+                JSONObject cityObject = iowaJsonArray.getJSONObject(i);
+                String cityName = cityObject.getString(Constant.JSON_CITY_NAME);
+                String countyName = cityObject.getString(Constant.JSON_COUNTY);
+                String longitude = cityObject.getString(Constant.JSON_LONGITUDE);
+                String latitude = cityObject.getString(Constant.JSON_LATITUDE);
+
+                //define the city using the model
+                City city = new City(cityName,countyName, longitude, latitude);
+                //add that to the list
+                mCityList.add(city);
+            }
+
+        } catch (JSONException e){
+            e.printStackTrace();
+            return null;
+        }
+        return mCityList;
+    }
+  }
+  ```
+6. Create your layout files with a ListView to display all the data from the JSON file
+
+  [activity_main.xml](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/res/layout/activity_main.xml)
   
   ```
   <?xml version="1.0" encoding="utf-8"?>
@@ -201,7 +266,7 @@ If you use fragments and activities, you will save you a lot of coding time as y
   </FrameLayout>
   ```
   
-  fragment_main.xml
+  [fragment_main.xml](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/res/layout/fragment_main.xml)
   
   ```
   <?xml version="1.0" encoding="utf-8"?>
@@ -223,7 +288,7 @@ If you use fragments and activities, you will save you a lot of coding time as y
   </LinearLayout>
   ```
   
-  listview_item.xml
+  [listview_item.xml](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/res/layout/listview_item.xml)
   
   ```
   <?xml version="1.0" encoding="utf-8"?>
@@ -263,9 +328,9 @@ If you use fragments and activities, you will save you a lot of coding time as y
   </LinearLayout>
   ```
   
-6. Now, create the activity
+7. Now, create the activity
 
-  MainActivity.java
+  [MainActivity.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/MainActivity.java)
   
   ```
   public class MainActivity extends AppCompatActivity {
@@ -286,9 +351,9 @@ If you use fragments and activities, you will save you a lot of coding time as y
   }
   ```
   
-7. Next, create the fragment
+8. Next, create the fragment
 
-  MainFragment.java
+  [MainFragment.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/MainFragment.java)
   
   ```
   public class MainFragment extends Fragment {
@@ -364,4 +429,4 @@ If you use fragments and activities, you will save you a lot of coding time as y
 
 You are all set. You can run your app on an emulator to see your results.
 
-**Note: You can also use AsyncTask to query a live database by using [HttpURLConnection](https://developer.android.com/reference/java/net/HttpURLConnection.html)**
+**Note: You can also use AsyncTask to query a live database by using [HttpURLConnection](https://developer.android.com/reference/java/net/HttpURLConnection.html).**
