@@ -1,1 +1,1 @@
-Welcome to the ReadFromJson wiki!
+Read the [tutorial](https://github.com/maheshgaya/ReadFromJson/wiki/Tutorial)
