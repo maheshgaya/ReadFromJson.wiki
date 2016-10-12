@@ -32,7 +32,7 @@ If you use fragments and activities, you will save you a lot of coding time as y
   File -> New -> Folder -> Assets Folder
   ```
   
-  Add a `.json` file to the folder. *You can read more about JSON [here](http://www.json.org/)*
+  Add a `.json` file to the folder. Our data will be [county_ia.json](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/assets/county_ia.json). *You can read more about JSON [here](http://www.json.org/)*
   
   ```
   a. Right click on the assets folder in your project tree
