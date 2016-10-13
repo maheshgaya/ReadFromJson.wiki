@@ -22,7 +22,7 @@ If you use fragments and activities, you will save you a lot of coding time as y
 
 
 ## What to expect?
-<img src="https://github.com/maheshgaya/ReadFromJson/raw/master/app/src/main/res/drawable/readFromJsonApp.png" alt="Final Product" width="30%" height="30%">
+<img src="https://github.com/maheshgaya/ReadFromJson/raw/master/app/src/main/res/drawable/readFromJsonApp.png" alt="Final Product" width="50%" height="50%">
 
 
 ### Let's get Started
