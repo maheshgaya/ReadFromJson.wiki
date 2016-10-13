@@ -1,5 +1,4 @@
 # Tutorial
-## Description
 This tutorial will show you how to read a JSON file in an Android app. It will use a background thread ([AsyncTask](https://developer.android.com/reference/android/os/AsyncTask.html)) to read from a `.json` file using an [Input Stream](https://developer.android.com/reference/java/io/InputStream.html) and a [JsonObject](https://developer.android.com/reference/org/json/JSONObject.html) to get the [JSON](http://www.json.org/) data.
 
 ### Why use AsyncTask?
@@ -14,14 +13,17 @@ If you use fragments and activities, you will save you a lot of coding time as y
 ## Contents of this tutorial
 1. Create a .json file in the assets folder
 2. Define a constant class
-3. Define a model class
-4. Create a custom adapter
-5. Create the JSON Reader class
-6. Add the xml files
+3. Add the xml files
+4. Define a model class
+5. Create a custom adapter
+6. Create the JSON Reader class
 7. Create the activity class
 8. Create the fragment class
 
-***
+
+## What to expect?
+<img src="https://github.com/maheshgaya/ReadFromJson/raw/master/app/src/main/res/drawable/readFromJsonApp.png" alt="Final Product" width="30%" height="30%">
+
 
 ### Let's get Started
 1. Add the `.json` file into your `Assets Folder`
@@ -56,199 +58,8 @@ If you use fragments and activities, you will save you a lot of coding time as y
     public static final String JSON_IOWA = "iowa"; //the tag for the whole array for Iowa (Iowa rocks!)
   }
   ```
-  
-3. Create a model for the data you want to retrieve from the JSON
-
-  [City.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/City.java)
-  
-  ```
-  public class City {
-    private String county; //full_county_name
-    private String cityName; //name
-    private String longitude; //primary_longitude
-    private String latitude; //primary_latitude
-
-    public City(String cityName, String county, String longitude, String latitude){
-        this.cityName = cityName;
-        this.county = county;
-        this.longitude = longitude;
-        this.latitude = latitude;
-    }
-
-    public String getCityName() {
-        return cityName;
-    }
-
-    public void setCityName(String cityName) {
-        this.cityName = cityName;
-    }
-
-    public String getCounty() {
-        return county;
-    }
-
-    public void setCounty(String county) {
-        this.county = county;
-    }
-
-    public String getLatitude() {
-        return latitude;
-    }
-
-    public void setLatitude(String latitude) {
-        this.latitude = latitude;
-    }
-
-    public String getLongitude() {
-        return longitude;
-    }
-
-    public void setLongitude(String longitude) {
-        this.longitude = longitude;
-    }
-  }
-  ```
-
-4. Create a custom adapter for your model
-
-  [CityAdapter.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/CityAdapter.java)
-  
-  ```
-  public class CityAdapter extends BaseAdapter {
-    private final String TAG = CityAdapter.class.getSimpleName();
-    private Activity mContext;
-    private List<City> mCityList;
-    private static LayoutInflater mInflater = null;
-
-    public CityAdapter(Activity context, City[] cities){
-        mContext = context;
-        mInflater = (LayoutInflater)context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        mCityList = Arrays.asList(cities);
-    }
-    @Override
-    public int getCount() {
-        return mCityList.size();
-    }
-
-    @Override
-    public Object getItem(int position) {
-        return mCityList.get(position);
-    }
-
-    @Override
-    public long getItemId(int i) {
-        return 0;
-    }
-
-    @Override
-    public View getView(int position, View convertView, ViewGroup viewGroup) {
-        ViewHolder viewHolder;
-        if (convertView == null){
-            convertView = mInflater.inflate(R.layout.listview_item, null);
-            viewHolder = new ViewHolder(convertView);
-            convertView.setTag(viewHolder);
-        } else {
-            viewHolder = (ViewHolder) convertView.getTag();
-        }
-
-        final City city = mCityList.get(position);
-
-        viewHolder.txtCityName.setText(city.getCityName());
-        viewHolder.txtCountyName.setText(city.getCounty());
-        String longitude = mContext.getResources().getString(R.string.longitude) +
-                city.getLongitude();
-        viewHolder.txtLongitude.setText(longitude);
-        String latitude = mContext.getResources().getString(R.string.latitude) +
-                city.getLatitude();
-        viewHolder.txtLatitude.setText(latitude);
-        convertView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Toast.makeText(mContext, city.getCityName() + " tapped!", Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        return convertView;
-    }
-
-    public static class ViewHolder{
-        TextView txtCityName;
-        TextView txtCountyName;
-        TextView txtLongitude;
-        TextView txtLatitude;
-        private ViewHolder(View view){
-            txtCityName = (TextView) view.findViewById(R.id.list_item_city_name);
-            txtCountyName = (TextView) view.findViewById(R.id.list_item_county_name);
-            txtLongitude = (TextView) view.findViewById(R.id.list_item_longitude);
-            txtLatitude = (TextView) view.findViewById(R.id.list_item_latitude);
-        }
-
-    }
-  }
-  ```
-5. Create the JSON Reader class
-
-  [CityJsonReader.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/CityJsonReader.java)
-
-  ```
-  public class CityJsonReader {
-    private ArrayList<City> mCityList; //list of cities
-    private Context mContext; //context
-    private static final String TAG = CityJsonReader.class.getSimpleName(); //for logging
-
-    public CityJsonReader(Activity context){
-        this.mContext = context;
-    }
-
-    public ArrayList<City> getCityList(){
-        mCityList = new ArrayList<>(); //initializing
-        String cityJson; //store the full json in memory
-
-        //read from file and add to buffer
-        try {
-            //Get the asset file from assets folder
-            InputStream inputStream = mContext.getAssets().open("county_ia.json");
-            int size = inputStream.available();
-            byte[] buffer = new byte[size];
-
-            inputStream.read(buffer);
-            inputStream.close();
-            cityJson = new String(buffer, "UTF-8");
-
-        }catch (IOException e){
-            e.printStackTrace();
-            return null;
-        }
-
-        //read from the buffer to get the items
-        //We are only querying for name, full_county_name, primary_longitude, primary_latitude
-        try{
-            JSONObject cityJsonObject = new JSONObject(cityJson); //gets the full json
-            JSONArray iowaJsonArray = cityJsonObject.getJSONArray(Constant.JSON_IOWA); //gets the "iowa" array
-
-            //loop through the iowaJsonArray and get each city
-            for (int i = 0; i < iowaJsonArray.length(); i++){
-                JSONObject cityObject = iowaJsonArray.getJSONObject(i);
-                String cityName = cityObject.getString(Constant.JSON_CITY_NAME);
-                String countyName = cityObject.getString(Constant.JSON_COUNTY);
-                String longitude = cityObject.getString(Constant.JSON_LONGITUDE);
-                String latitude = cityObject.getString(Constant.JSON_LATITUDE);
-
-                //define the city using the model
-                City city = new City(cityName,countyName, longitude, latitude);
-                //add that to the list
-                mCityList.add(city);
-            }
-
-        } catch (JSONException e){
-            e.printStackTrace();
-            return null;
-        }
-        return mCityList;
-    }
-  }
-  ```
-6. Create your layout files with a ListView to display all the data from the JSON file
+ 
+3. Create your layout files with a ListView to display all the data from the JSON file
 
   [activity_main.xml](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/res/layout/activity_main.xml)
   
@@ -328,6 +139,199 @@ If you use fragments and activities, you will save you a lot of coding time as y
   </LinearLayout>
   ```
   
+
+4. Create a model for the data you want to retrieve from the JSON
+
+  [City.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/City.java)
+  
+  ```
+  public class City {
+    private String county; //full_county_name
+    private String cityName; //name
+    private String longitude; //primary_longitude
+    private String latitude; //primary_latitude
+
+    public City(String cityName, String county, String longitude, String latitude){
+        this.cityName = cityName;
+        this.county = county;
+        this.longitude = longitude;
+        this.latitude = latitude;
+    }
+
+    public String getCityName() {
+        return cityName;
+    }
+
+    public void setCityName(String cityName) {
+        this.cityName = cityName;
+    }
+
+    public String getCounty() {
+        return county;
+    }
+
+    public void setCounty(String county) {
+        this.county = county;
+    }
+
+    public String getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(String latitude) {
+        this.latitude = latitude;
+    }
+
+    public String getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(String longitude) {
+        this.longitude = longitude;
+    }
+  }
+  ```
+
+5. Create a custom adapter for your model
+
+  [CityAdapter.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/CityAdapter.java)
+  
+  ```
+  public class CityAdapter extends BaseAdapter {
+    private final String TAG = CityAdapter.class.getSimpleName();
+    private Activity mContext;
+    private List<City> mCityList;
+    private static LayoutInflater mInflater = null;
+
+    public CityAdapter(Activity context, City[] cities){
+        mContext = context;
+        mInflater = (LayoutInflater)context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+        mCityList = Arrays.asList(cities);
+    }
+    @Override
+    public int getCount() {
+        return mCityList.size();
+    }
+
+    @Override
+    public Object getItem(int position) {
+        return mCityList.get(position);
+    }
+
+    @Override
+    public long getItemId(int i) {
+        return 0;
+    }
+
+    @Override
+    public View getView(int position, View convertView, ViewGroup viewGroup) {
+        ViewHolder viewHolder;
+        if (convertView == null){
+            convertView = mInflater.inflate(R.layout.listview_item, null);
+            viewHolder = new ViewHolder(convertView);
+            convertView.setTag(viewHolder);
+        } else {
+            viewHolder = (ViewHolder) convertView.getTag();
+        }
+
+        final City city = mCityList.get(position);
+
+        viewHolder.txtCityName.setText(city.getCityName());
+        viewHolder.txtCountyName.setText(city.getCounty());
+        String longitude = mContext.getResources().getString(R.string.longitude) +
+                city.getLongitude();
+        viewHolder.txtLongitude.setText(longitude);
+        String latitude = mContext.getResources().getString(R.string.latitude) +
+                city.getLatitude();
+        viewHolder.txtLatitude.setText(latitude);
+        convertView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Toast.makeText(mContext, city.getCityName() + " tapped!", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        return convertView;
+    }
+
+    public static class ViewHolder{
+        TextView txtCityName;
+        TextView txtCountyName;
+        TextView txtLongitude;
+        TextView txtLatitude;
+        private ViewHolder(View view){
+            txtCityName = (TextView) view.findViewById(R.id.list_item_city_name);
+            txtCountyName = (TextView) view.findViewById(R.id.list_item_county_name);
+            txtLongitude = (TextView) view.findViewById(R.id.list_item_longitude);
+            txtLatitude = (TextView) view.findViewById(R.id.list_item_latitude);
+        }
+
+    }
+  }
+  ```
+6. Create the JSON Reader class
+
+  [CityJsonReader.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/CityJsonReader.java)
+
+  ```
+  public class CityJsonReader {
+    private ArrayList<City> mCityList; //list of cities
+    private Context mContext; //context
+    private static final String TAG = CityJsonReader.class.getSimpleName(); //for logging
+
+    public CityJsonReader(Activity context){
+        this.mContext = context;
+    }
+
+    public ArrayList<City> getCityList(){
+        mCityList = new ArrayList<>(); //initializing
+        String cityJson; //store the full json in memory
+
+        //read from file and add to buffer
+        try {
+            //Get the asset file from assets folder
+            InputStream inputStream = mContext.getAssets().open("county_ia.json");
+            int size = inputStream.available();
+            byte[] buffer = new byte[size];
+
+            inputStream.read(buffer);
+            inputStream.close();
+            cityJson = new String(buffer, "UTF-8");
+
+        }catch (IOException e){
+            e.printStackTrace();
+            return null;
+        }
+
+        //read from the buffer to get the items
+        //We are only querying for name, full_county_name, primary_longitude, primary_latitude
+        try{
+            JSONObject cityJsonObject = new JSONObject(cityJson); //gets the full json
+            JSONArray iowaJsonArray = cityJsonObject.getJSONArray(Constant.JSON_IOWA); //gets the "iowa" array
+
+            //loop through the iowaJsonArray and get each city
+            for (int i = 0; i < iowaJsonArray.length(); i++){
+                JSONObject cityObject = iowaJsonArray.getJSONObject(i);
+                String cityName = cityObject.getString(Constant.JSON_CITY_NAME);
+                String countyName = cityObject.getString(Constant.JSON_COUNTY);
+                String longitude = cityObject.getString(Constant.JSON_LONGITUDE);
+                String latitude = cityObject.getString(Constant.JSON_LATITUDE);
+
+                //define the city using the model
+                City city = new City(cityName,countyName, longitude, latitude);
+                //add that to the list
+                mCityList.add(city);
+            }
+
+        } catch (JSONException e){
+            e.printStackTrace();
+            return null;
+        }
+        return mCityList;
+    }
+  }
+  ```
+
 7. Now, create the activity
 
   [MainActivity.java](https://github.com/maheshgaya/ReadFromJson/blob/master/app/src/main/java/com/maheshgaya/android/readfromjson/MainActivity.java)
