@@ -2,14 +2,14 @@
 This tutorial will show you how to read a JSON file in an Android app. It will use a background thread ([AsyncTask](https://developer.android.com/reference/android/os/AsyncTask.html)) to read from a `.json` file using an [Input Stream](https://developer.android.com/reference/java/io/InputStream.html) and a [JsonObject](https://developer.android.com/reference/org/json/JSONObject.html) to get the [JSON](http://www.json.org/) data.
 
 ### Why use AsyncTask?
-Getting a JSON file on the main thread can slow down your app and hinders the user's experience. The main thread is used to get the views on the screen. Instead, you should use a background thread to get the data from the JSON file. 
+The main thread is used to inflate the layout on the screen and getting a JSON file on that thread can slow down your app and can hinder the user's experience. Instead, you should use a background thread to get the data from the JSON file. 
 
 AsyncTask is one way to do that. In AsyncTask, you basically create a background thread. Then the app just gets the data in that thread.
 
 ### Why use Activity and Fragment?
-Using fragments and activities together allows you to reuse your code when you are designing your app for tablet. The layout for tablets is quite different from a phone. You would like to fill out any white spaces in the tablet layout. If you are creating everything in an activity, that means that you will have to create another activity for your tablet layout. This is not an efficient to write code as it will be hard to maintain the code. 
+Using fragments and activities together allows you to reuse your code when you are designing your app for tablet. The layout for tablets is quite different from a phone. You would like to fill out any white spaces in the tablet layout. If you are creating everything in an activity, that means that you will have to create another activity just for your tablet layout. This is not an efficient to write code as it will be hard to maintain the code. 
 
-However, if you use a fragment and an activity, you can just create a callback interface in your fragment and implement that callback method in your activity. You then just need to check if your layout is for a tablet or for a phone. In this way, you don't need to duplicate the whole code again. You can learn more about the design philosophy [here](https://developer.android.com/guide/components/fragments.html#Design).
+If you use a fragment and an activity instead, you can just create a callback interface in your fragment and implement that callback method in your activity. You then just need to check if your layout is for a tablet or for a phone. In this way, you don't need to duplicate the whole code. You can learn more about the design philosophy [here](https://developer.android.com/guide/components/fragments.html#Design).
 
 ## Contents of this tutorial
 1. Create a `.json` file in the assets folder
