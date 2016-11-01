@@ -7,7 +7,7 @@ The main thread is used to inflate the layout on the screen and getting a JSON f
 AsyncTask is one way to do that. In AsyncTask, you basically create a background thread. Then the app just gets the data in that thread.
 
 ### Why use Activity and Fragment?
-Using fragments and activities together allows you to reuse your code when you are designing your app for tablet. The layout for tablets is quite different from a phone. You would like to fill out any white spaces in the tablet layout. If you are creating everything in an activity, that means that you will have to create another activity just for your tablet layout. This is not an efficient to write code as it will be hard to maintain the code. 
+Using fragments and activities together allows you to reuse your code when you are designing your app for tablet. The layout for tablets is quite different from a phone. You would like to fill out any white spaces in the tablet layout. If you are creating everything in an activity, that means that you will have to create another activity just for your tablet layout. This is not an efficient way to write code as it will be hard to maintain the code. 
 
 If you use a fragment and an activity instead, you can just create a callback interface in your fragment and implement that callback method in your activity. You then just need to check if your layout is for a tablet or for a phone. In this way, you don't need to duplicate the whole code. You can learn more about the design philosophy [here](https://developer.android.com/guide/components/fragments.html#Design).
 
